@@ -1,0 +1,6 @@
+# Python 3.6.8 兼容版本(新版已弃 3.6)
+feedparser==6.0.10
+requests==2.27.1
+pyyaml==5.4.1
+schedule==1.1.0
+dataclasses; python_version < "3.7"

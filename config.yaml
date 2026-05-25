@@ -1,0 +1,79 @@
+fixed_feeds:
+  - name: "OpenAI Blog"
+    url: "https://openai.com/blog/rss.xml"
+    category: "tech"
+  - name: "Anthropic News"
+    url: "https://www.anthropic.com/news/feed"
+    category: "tech"
+  - name: "TechCrunch"
+    url: "https://techcrunch.com/feed/"
+    category: "tech"
+  - name: "Ars Technica"
+    url: "https://feeds.arstechnica.com/arstechnica/index"
+    category: "tech"
+  - name: "GitHub Blog"
+    url: "https://github.blog/feed/"
+    category: "tech"
+
+llm:
+  provider: "minimax"          # deepseek / minimax
+  max_retries: 2
+  timeout: 30
+  max_tokens: 1500
+  max_workers: 3
+  summary_prompt: |
+    请用中文为以下文章生成结构化摘要，包括将标题翻译成中文：
+
+    原标题：{title}
+    内容：{content}
+
+    请严格按以下格式输出（不要添加其他内容）：
+
+    🏷️ [中文标题翻译]
+
+    📌 [一句话核心观点，不超过30字]
+
+    💡 为什么值得关注:
+    [1-2句话说明]
+
+    📋 关键要点:
+    • [要点1]
+    • [要点2]
+    • [要点3]
+
+    ⭐ 推荐: [值得精读 / 建议浏览 / 可跳过]
+
+  deepseek:
+    model: "deepseek-v4-flash"
+    api_key: "sk-在此填入你的-DeepSeek-API-Key"
+    base_url: "https://api.deepseek.com"
+
+  minimax:
+    model: "MiniMax-M2.7"
+    api_key: "sk-cp-在此填入你的-MiniMax-API-Key"
+    base_url: "https://api.minimax.chat"
+
+notify:
+  feishu:
+    enabled: true
+    webhook_url: "https://open.feishu.cn/open-apis/bot/v2/hook/在此填入你的-webhook-ID"
+    min_interval_sec: 1.2          # 两次推送之间最小间隔秒数（自定义机器人约 5 msg/sec）
+    max_rate_limit_retries: 3      # 遇到 code 11232 限频时的重试次数
+  email:
+    enabled: false
+    smtp_host: "smtp.gmail.com"
+    smtp_port: 587
+    username: "you@example.com"
+    password: "your-app-password"
+    to: "you@example.com"
+
+schedule:
+  interval_minutes: 5            # 定时模式触发间隔（分钟）；--once 模式忽略此项
+  max_articles_per_run: 12       # 单轮推送总上限（含固定+随机+溢出，但不含 auto_fill 补稿）
+  fixed_quota: 8                 # 固定订阅本轮目标条数；按 feed 轮询保底1篇再填充
+  random_quota: 4                # 随机订阅本轮目标条数
+  max_age_hours: 24              # 文章时效（小时）；早于此时间的旧文直接丢弃
+  random_feed_count: 20          # 每轮从 random_feed_pool 中随机抽取多少个订阅源
+  random_feed_pool: "all_feeds.txt"   # 随机源池文件路径，格式见 README
+  random_overflow: true          # 固定订阅没填满 fixed_quota 时，剩余额度是否让给随机订阅
+  auto_fill_pending: true        # 新文不足 max_articles_per_run 时，是否从 pending 存稿表补齐
